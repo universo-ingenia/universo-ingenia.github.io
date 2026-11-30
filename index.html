@@ -506,7 +506,20 @@ const angulos = ubicacion
       ubicacion.longitud
     )
   : null;
+let resultadoCasas = null;
+let errorCasas = null;
 
+if (ubicacion) {
+  try {
+    resultadoCasas = IngeniaCasas.calcularPlacidus(
+      fechaUTC,
+      ubicacion.latitud,
+      ubicacion.longitud
+    );
+  } catch (error) {
+    errorCasas = error.message;
+  }
+}
     const infoUTC = document.createElement("p");
     infoUTC.style.fontSize = "12px";
     infoUTC.textContent = "UTC: " + fechaUTC;
@@ -598,6 +611,64 @@ if (angulos) {
   });
 
   panelAstro.appendChild(bloque);
+}if (resultadoCasas) {
+
+  const bloqueCasas = document.createElement("div");
+
+  bloqueCasas.style.cssText =
+    "border-top:1px solid #89749e;" +
+    "margin-top:20px;padding-top:15px;";
+
+  const tituloCasas = document.createElement("h3");
+
+  tituloCasas.textContent = "✧ Tus doce casas · Placidus";
+
+  bloqueCasas.appendChild(tituloCasas);
+
+  const signosCasas = [
+    "Aries", "Tauro", "Géminis", "Cáncer",
+    "Leo", "Virgo", "Libra", "Escorpio",
+    "Sagitario", "Capricornio", "Acuario", "Piscis"
+  ];
+
+  resultadoCasas.casas.forEach((valor, i) => {
+
+    const minutos = Math.round(
+      ((valor % 360 + 360) % 360) * 60
+    ) % 21600;
+
+    const signo = signosCasas[Math.floor(minutos / 1800)];
+    const grado = Math.floor(minutos / 60) % 30;
+    const minuto = minutos % 60;
+
+    const fila = document.createElement("div");
+
+    fila.style.cssText =
+      "display:flex;justify-content:space-between;" +
+      "padding:8px 0;gap:10px;";
+
+    fila.textContent = "Casa " + (i + 1);
+
+    const posicion = document.createElement("span");
+
+    posicion.textContent =
+      signo + " " + grado + "° " + minuto + "'";
+
+    fila.appendChild(posicion);
+    bloqueCasas.appendChild(fila);
+
+  });
+
+  panelAstro.appendChild(bloqueCasas);
+
+} else if (errorCasas) {
+
+  const aviso = document.createElement("p");
+
+  aviso.textContent = errorCasas;
+
+  panelAstro.appendChild(aviso);
+
 }
     const nota = document.createElement("p");
 
