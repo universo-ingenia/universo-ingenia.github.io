@@ -153,10 +153,35 @@ const IngeniaCasas = (() => {
     };
   }
 
+  function calcularCasa(longitud, casas) {
 
-  return {
- calcularAngulos,
-calcularPlacidus
+    if (!Number.isFinite(longitud) ||
+        !Array.isArray(casas) ||
+        casas.length !== 12 ||
+        !casas.every(Number.isFinite)) {
+      throw new Error("Datos de casas invalidos.");
+    }
+
+    const planeta = normalizar(longitud);
+
+    for (let i = 0; i < 12; i++) {
+
+      const inicio = normalizar(casas[i]);
+      const fin = normalizar(casas[(i + 1) % 12]);
+
+      const amplitud = normalizar(fin - inicio);
+      const distancia = normalizar(planeta - inicio);
+
+      if (distancia < amplitud) {
+        return i + 1;
+      }
+    }
+
+    throw new Error("No se pudo asignar la casa.");
+  }
+   return {
+    calcularAngulos,
+    calcularPlacidus,
+    calcularCasa
   };
-
 })();
