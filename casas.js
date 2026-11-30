@@ -75,8 +75,88 @@ const IngeniaCasas = (() => {
 
   }
 
+  function calcularPlacidus(fechaUTC, latitud, longitud) {
+
+    const angulos = calcularAngulos(
+      fechaUTC, latitud, longitud
+    );
+
+    const phi = latitud * RAD;
+    const eps = angulos.oblicuidad * RAD;
+    const theta = angulos.tiempoSideral;
+
+    if (Math.abs(latitud) >= 90 - angulos.oblicuidad) {
+      throw new Error(
+        "Placidus no disponible en esta latitud."
+      );
+    }
+
+    function resolver(fraccion, nocturna) {
+
+      let ar = theta + fraccion * 90;
+
+      for (let i = 0; i < 200; i++) {
+
+        const lambda = Math.atan2(
+          Math.sin(ar * RAD),
+          Math.cos(ar * RAD) * Math.cos(eps)
+        );
+
+        const declinacion = Math.asin(
+          Math.sin(eps) * Math.sin(lambda)
+        );
+
+        const semiArco = Math.acos(
+          -Math.tan(phi) * Math.tan(declinacion)
+        ) * DEG;
+
+        const siguiente = nocturna
+          ? theta + 180 - fraccion * (180 - semiArco)
+          : theta + fraccion * semiArco;
+
+        if (Math.abs(siguiente - ar) < 0.0000001) {
+          return normalizar(
+            Math.atan2(
+              Math.sin(siguiente * RAD),
+              Math.cos(siguiente * RAD) * Math.cos(eps)
+            ) * DEG
+          );
+        }
+
+        ar = siguiente;
+      }
+
+      throw new Error("Placidus: sin convergencia.");
+    }
+
+    const casas = [];
+
+    casas[0] = angulos.ascendente;
+    casas[1] = resolver(2 / 3, true);
+    casas[2] = resolver(1 / 3, true);
+    casas[3] = angulos.fondoCielo;
+
+    casas[9] = angulos.medioCielo;
+    casas[10] = resolver(1 / 3, false);
+    casas[11] = resolver(2 / 3, false);
+
+    casas[4] = normalizar(casas[10] + 180);
+    casas[5] = normalizar(casas[11] + 180);
+    casas[6] = angulos.descendente;
+    casas[7] = normalizar(casas[1] + 180);
+    casas[8] = normalizar(casas[2] + 180);
+
+    return {
+      sistema: "Placidus",
+      angulos,
+      casas
+    };
+  }
+
+
   return {
-    calcularAngulos
+ calcularAngulos,
+calcularPlacidus
   };
 
 })();
