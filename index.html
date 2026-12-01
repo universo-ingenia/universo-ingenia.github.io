@@ -555,7 +555,14 @@ if (ubicacion) {
       posicion.textContent =
         p.simbolo + " " + p.signo + " " +
         p.grado + "° " + p.minuto + "′";
+if (resultadoCasas) {
+  const casa = IngeniaCasas.calcularCasa(
+    p.longitud,
+    resultadoCasas.casas
+  );
 
+  posicion.textContent += " · Casa " + casa;
+}
       fila.append(nombre, posicion);
 
       panelAstro.appendChild(fila);
