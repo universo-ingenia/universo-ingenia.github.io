@@ -132,18 +132,49 @@ const IngeniaAstro = (() => {
 
     return resultados.sort((a, b) => a.orbe - b.orbe);
   }
+function calcularNodos(fechaUTC) {
 
-  function calcularCarta(fechaUTC) {
+  const fecha = new Date(fechaUTC);
+  const estado = Astronomy.GeoMoonState(fecha);
 
-    const posiciones = calcularPlanetas(fechaUTC);
+  const rotacion = Astronomy.Rotation_EQJ_ECT(fecha);
+  const luna = Astronomy.RotateState(rotacion, estado);
 
-    return {
-      fechaUTC,
-      planetas: posiciones,
-      aspectos: calcularAspectos(posiciones)
-    };
-  }
+  const hx = luna.y * luna.vz - luna.z * luna.vy;
+  const hy = luna.z * luna.vx - luna.x * luna.vz;
 
+  const norte = normalizar(
+    Math.atan2(hx, -hy) * 180 / Math.PI
+  );
+
+  const sur = normalizar(norte + 180);
+
+  return [
+    {
+      planeta: "Nodo Norte",
+      glifo: "☊",
+      ...posicionZodiacal(norte)
+    },
+    {
+      planeta: "Nodo Sur",
+      glifo: "☋",
+      ...posicionZodiacal(sur)
+    }
+  ];
+
+}
+ function calcularCarta(fechaUTC) {
+
+  const posiciones = calcularPlanetas(fechaUTC);
+  const nodos = calcularNodos(fechaUTC);
+
+  return {
+    fechaUTC,
+    planetas: posiciones,
+    nodos: nodos,
+    aspectos: calcularAspectos(posiciones)
+  };
+}
   return {
     calcularCarta,
     calcularPlanetas,
