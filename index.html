@@ -677,6 +677,41 @@ if (angulos) {
   panelAstro.appendChild(aviso);
 
 }
+   
+if (Array.isArray(carta.aspectos)) {
+
+  const tituloAspectos = document.createElement("h3");
+
+  tituloAspectos.textContent = "✧ Tus aspectos planetarios";
+  tituloAspectos.style.marginTop = "30px";
+
+  panelAstro.appendChild(tituloAspectos);
+
+  carta.aspectos.forEach(a => {
+
+    const filaAspecto = document.createElement("div");
+
+    filaAspecto.style.cssText = `
+      border-bottom:1px solid #927ca744;
+      padding:10px 0;
+      font-size:14px;
+    `;
+
+    const minutos = Math.round(a.orbe * 60);
+
+    filaAspecto.textContent =
+      a.planeta1 + " · " +
+      a.aspecto + " · " +
+      a.planeta2 + " | Orbe: " +
+      Math.floor(minutos / 60) + "° " +
+      (minutos % 60) + "′";
+
+    panelAstro.appendChild(filaAspecto);
+
+  });
+
+}
+
     const nota = document.createElement("p");
 
     nota.style.fontSize = "12px";
