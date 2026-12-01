@@ -532,7 +532,7 @@ if (ubicacion) {
 
     panelAstro.appendChild(titulo);
 
-    carta.planetas.forEach(p => {
+    [...carta.planetas, ...(carta.nodos || [])].forEach(p => {
 
       const fila = document.createElement("div");
 
