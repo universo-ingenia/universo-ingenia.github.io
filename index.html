@@ -7,7 +7,8 @@
 <title>INGENIA | Astrología & Tarot</title>
 <script src="tiempo.js"></script>
   <script src="geo.js"></script>
-  <script src="casas.js"></script>
+<script src="casas.js"></script>
+<script src="quiron.js"></script>
 <style>
 * {
   box-sizing: border-box;
@@ -470,7 +471,7 @@ document.getElementById("resultPlace")
 const mostrarUniversoOriginal = showUniverse;
 
 
-showUniverse = function(date, time, place, zona) {
+showUniverse = async function(date, time, place, zona) {
 
   mostrarUniversoOriginal(date, time, place);
 
@@ -497,6 +498,14 @@ showUniverse = function(date, time, place, zona) {
     );
 
     const carta = IngeniaAstro.calcularCarta(fechaUTC);
+    const quiron = await IngeniaQuiron.calcular(fechaUTC);
+
+carta.planetas.push({
+  ...quiron,
+  ...IngeniaAstro.posicionZodiacal(quiron.longitud)
+});
+
+carta.aspectos = IngeniaAstro.calcularAspectos(carta.planetas);
     const ubicacion = IngeniaGeo.buscarCiudad(place);
 
 const angulos = ubicacion
